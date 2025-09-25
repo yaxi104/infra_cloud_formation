@@ -1,0 +1,18 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Stack SQS para recibir mensajes con PIN de seguridad
+
+Resources:
+
+  SmsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: sms-pin-queue
+
+Outputs:
+  QueueUrl:
+    Description: "URL de la SQS Queue"
+    Value: !Ref SmsQueue
+
+  QueueArn:
+    Description: "ARN de la SQS Queue"
+    Value: !GetAtt SmsQueue.Arn

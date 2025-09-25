@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Stack SNS + SQS para enviar SMS con PIN de seguridad
+
+Resources:
+
+  SmsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: sms-pin-topic
+
+  SmsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: sms-pin-queue
+
+  SmsQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref SmsQueue
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: "*"
+            Action: "sqs:SendMessage"
+            Resource: !GetAtt SmsQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Ref SmsTopic
+
+  SnsToSqsSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref SmsTopic
+      Protocol: sqs
+      Endpoint: !GetAtt SmsQueue.Arn
+
+Outputs:
+  TopicArn:
+    Description: "ARN del SNS Topic"
+    Value: !Ref SmsTopic
+
+  QueueUrl:
+    Description: "URL de la SQS Queue"
+    Value: !Ref SmsQueue
+
+  QueueArn:
+    Description: "ARN de la SQS Queue"
+    Value: !GetAtt SmsQueue.Arn
